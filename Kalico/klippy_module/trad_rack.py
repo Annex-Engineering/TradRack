@@ -2430,8 +2430,8 @@ class TradRackKinematics:
         selector_rail = LookupMultiRail(selector_stepper_section)
         fil_driver_rail = LookupMultiRail(fil_driver_stepper_section)
         self.rails = [selector_rail, fil_driver_rail]
-        for rail, axis in zip(self.rails, "xy"):
-            rail.setup_itersolve("cartesian_stepper_alloc", axis.encode())
+        self.rails[0].setup_itersolve("cartesian_stepper_alloc", 1.0, 0.0, 0.0)
+        self.rails[1].setup_itersolve("cartesian_stepper_alloc", 0.0, 1.0, 0.0)
         for s in self.get_steppers():
             s.set_trapq(toolhead.get_trapq())
         # Setup boundary checks
@@ -2729,7 +2729,7 @@ class TradRackExtruderSyncManager:
             steppers = self._get_extruder_mcu_steppers()
             self._prev_trapq = steppers[0].get_trapq()
             external_trapq = self.tr_toolhead.get_trapq()
-            stepper_alloc = ffi_lib.cartesian_stepper_alloc(b"y")
+            stepper_alloc = ffi_lib.cartesian_stepper_alloc(0.0, 1.0, 0.0)
             self.reset_fil_driver()
             new_pos = [0.0, 0.0, 0.0]
         elif sync_type == FIL_DRIVER_TO_EXTRUDER:
